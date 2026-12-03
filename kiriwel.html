@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#070a0f"/>
+<meta name="description" content="Kiriwel Legacy — AI-powered motorcycle dealership manager for The Gambia and Africa."/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Kiriwel"/>
+<link id="manifestLink" rel="manifest"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230b0f14'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='%23ffc233' font-family='sans-serif' font-weight='bold'%3EK%3C/text%3E%3C/svg%3E"/>
+<title>Kiriwel Legacy</title>
+<style>
+:root{
+  --bg:#070a0f; --card:rgba(255,255,255,.045); --card2:rgba(255,255,255,.08);
+  --line:rgba(255,255,255,.09); --txt:#eef2f7; --mut:#8ea0b5;
+  --gold:#ffc233; --gold2:#ff8a00; --green:#22c55e; --red:#ef4444;
+  --blue:#3b82f6; --purple:#a855f7; --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;overflow:hidden;color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 15% -10%, #16233a 0%, transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, #2a1c05 0%, transparent 55%),
+    var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+.hidden{display:none!important}
+button{font-family:inherit}
+input,select,textarea{font-family:inherit}
+
+/* ---------- SPLASH ---------- */
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(800px 500px at 50% 30%,#12203a 0%,#05070b 70%);transition:opacity .55s ease,transform .55s ease}
+#splash.out{opacity:0;transform:scale(1.06);pointer-events:none}
+.logo-ring{position:relative;width:118px;height:118px;display:grid;place-items:center;margin-bottom:22px}
+.logo-ring::before,.logo-ring::after{content:"";position:absolute;inset:0;border-radius:50%;
+  border:2px solid transparent;border-top-color:var(--gold);border-right-color:rgba(255,138,0,.35);animation:spin 1.6s linear infinite}
+.logo-ring::after{inset:12px;border-top-color:rgba(255,255,255,.55);animation-duration:2.4s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.logo-mark{width:80px;height:80px;border-radius:24px;display:grid;place-items:center;font-size:38px;font-weight:800;color:#1a1205;
+  background:linear-gradient(140deg,#ffd76a,#ff8a00);box-shadow:0 18px 45px -12px rgba(255,150,0,.85)}
+#splash h1{margin:0;font-size:26px;letter-spacing:.5px}
+#splash p{margin:8px 0 0;color:var(--mut);font-size:13.5px;letter-spacing:2.4px;text-transform:uppercase}
+.loadbar{width:150px;height:3px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:26px;overflow:hidden}
+.loadbar i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#ffc233,#ff8a00);animation:load 1.5s ease forwards}
+@keyframes load{from{width:5%}to{width:100%}}
+
+/* ---------- APP SHELL ---------- */
+#app{display:flex;flex-direction:column;height:100dvh;height:100vh}
+#topbar{
+  display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;
+  background:rgba(7,10,15,.72);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);z-index:20
+}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15.5px;letter-spacing:.2px;flex:1;min-width:0}
+.brand .dot{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:15px;color:#1a1205;font-weight:900;
+  background:linear-gradient(140deg,#ffd76a,#ff8a00);box-shadow:0 8px 20px -8px rgba(255,150,0,.9)}
+.brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.langbtn{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);color:var(--txt);
+  padding:8px 11px;border-radius:12px;font-size:12.5px;font-weight:600;cursor:pointer;transition:transform .12s,background .2s}
+.langbtn:active{transform:scale(.93);background:var(--card2)}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#1a1205;
+  background:linear-gradient(140deg,#ffd76a,#ff8a00);cursor:pointer;transition:transform .12s;border:none}
+.avatar:active{transform:scale(.9)}
+
+#view{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 14px 118px;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+#view::-webkit-scrollbar{width:0}
+
+/* ---------- BOTTOM NAV ---------- */
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:flex-end;justify-content:space-around;
+  padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);
+  background:rgba(9,13,19,.86);backdrop-filter:blur(22px);border-top:1px solid var(--line)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 6px;background:none;border:none;
+  color:var(--mut);font-size:10.5px;font-weight:600;cursor:pointer;transition:color .2s,transform .14s;position:relative}
+.tab:active{transform:scale(.9)}
+.tab.on{color:var(--gold)}
+.tab svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.tab.on svg{transform:translateY(-1px) scale(1.06)}
+.tab.center{flex:0 0 72px;margin-top:-24px}
+.tab.center .orb{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(140deg,#ffd76a,#ff8a00);box-shadow:0 14px 32px -10px rgba(255,150,0,.95);transition:transform .16s cubic-bezier(.2,.9,.3,1.5)}
+.tab.center:active .orb{transform:scale(.9)}
+.tab.center .orb svg{stroke:#1a1205;stroke-width:2.1;width:26px;height:26px}
+.tab.center.on .orb{transform:translateY(-1px) scale(1.05)}
+
+/* ---------- CARDS / LAYOUT ---------- */
+.hero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.hero h1{margin:3px 0 0;font-size:23px;letter-spacing:-.3px}
+.hero-badge{font-size:11px;font-weight:700;padding:7px 11px;border-radius:99px;color:var(--gold);
+  background:rgba(255,194,51,.1);border:1px solid rgba(255,194,51,.25);white-space:nowrap}
+.muted{color:var(--mut)}
+.small{font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px;margin-bottom:12px;
+  transition:transform .15s,border-color .2s,background .2s}
+.card:active{transform:scale(.99)}
+.card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.card-h h3{margin:0;font-size:14.5px;letter-spacing:-.1px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;position:relative;overflow:hidden}
+.stat .ico{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;margin-bottom:9px}
+.stat .ico svg{width:16px;height:16px;stroke-width:2.1}
+.stat .v{font-size:18px;font-weight:800;letter-spacing:-.4px;line-height:1.15;word-break:break-word}
+.stat .l{font-size:11px;color:var(--mut);margin-top:3px;font-weight:600}
+.sec-title{font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);margin:18px 4px 9px}
+
+/* ---------- BUTTONS ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:14px;
+  padding:13px 18px;font-size:14.5px;font-weight:700;cursor:pointer;color:var(--txt);
+  transition:transform .12s cubic-bezier(.2,.9,.3,1.5),box-shadow .22s,filter .22s,background .2s;will-change:transform}
+.btn:active{transform:scale(.94)}
+.btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.btn-primary{background:linear-gradient(135deg,#ffd76a,#ff8a00);color:#1a1205;box-shadow:0 10px 26px -10px rgba(255,150,0,.9)}
+.btn-primary:active{box-shadow:0 4px 12px -6px rgba(255,150,0,.9)}
+.btn-ghost{background:var(--card);border:1px solid var(--line)}
+.btn-ghost:active{background:var(--card2)}
+.btn-danger{background:rgba(239,68,68,.14);color:#ff9b9b;border:1px solid rgba(239,68,68,.3)}
+.btn-block{width:100%}
+.btn-sm{padding:9px 13px;font-size:13px;border-radius:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick{display:flex;align-items:center;gap:11px;padding:14px;border-radius:16px;background:var(--card);
+  border:1px solid var(--line);cursor:pointer;transition:transform .13s,background .2s;text-align:left;color:var(--txt);width:100%}
+.quick:active{transform:scale(.96);background:var(--card2)}
+.quick .qi{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex-shrink:0}
+.quick .qi svg{width:18px;height:18px;stroke-width:2.1}
+.quick b{display:block;font-size:13.5px;font-weight:700}
+.quick small{color:var(--mut);font-size:11px}
+
+/* ---------- LIST ITEMS ---------- */
+.item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:15px;background:var(--card);
+  border:1px solid var(--line);margin-bottom:9px;animation:pop .3s ease backwards}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.item .ava{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex-shrink:0;font-weight:800;font-size:15px;
+  background:linear-gradient(140deg,rgba(255,194,51,.2),rgba(255,138,0,.08));color:var(--gold);border:1px solid rgba(255,194,51,.2)}
+.item .ava svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.1}
+.item .info{flex:1;min-width:0}
+.item .info b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .info small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.iconbtn{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.05);
+  border:1px solid var(--line);color:var(--mut);cursor:pointer;transition:transform .12s,color .2s,background .2s}
+.iconbtn:active{transform:scale(.87);background:rgba(255,255,255,.11)}
+.iconbtn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.iconbtn.danger{color:#ff8080}
+.badge{font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.badge.ok{background:rgba(34,197,94,.14);color:#6ee7a0;border:1px solid rgba(34,197,94,.25)}
+.badge.warn{background:rgba(255,194,51,.14);color:var(--gold);border:1px solid rgba(255,194,51,.25)}
+.badge.no{background:rgba(239,68,68,.14);color:#ff9b9b;border:1px solid rgba(239,68,68,.25)}
+.empty{text-align:center;padding:34px 16px;color:var(--mut);font-size:13.5px}
+.empty .em{font-size:34px;margin-bottom:8px;opacity:.55}
+
+/* ---------- FORMS ---------- */
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:6px;letter-spacing:.3px}
+.field input,.field select,.field textarea{
+  width:100%;padding:13px 14px;border-radius:13px;background:rgba(255,255,255,.05);
+  border:1px solid var(--line);color:var(--txt);font-size:15px;outline:none;transition:border-color .2s,background .2s,box-shadow .2s}
+.field textarea{resize:vertical;min-height:64px;line-height:1.5}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(255,194,51,.55);background:rgba(255,255,255,.08);
+  box-shadow:0 0 0 3px rgba(255,194,51,.12)}
+.field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238ea0b5' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+[dir="rtl"] .field select{background-position:left 14px center;padding-right:14px;padding-left:38px}
+.field select option{background:#111823;color:#eef2f7}
+
+/* ---------- MODAL ---------- */
+.modal-bg{position:fixed;inset:0;z-index:500;background:rgba(3,6,10,.7);backdrop-filter:blur(8px);
+  display:flex;align-items:flex-end;justify-content:center;animation:fade .22s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{width:100%;max-width:520px;max-height:88vh;overflow-y:auto;background:#0e141d;border:1px solid var(--line);
+  border-radius:24px 24px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);animation:slideup .3s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes slideup{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+.modal h3{margin:0 0 16px;font-size:17px}
+.modal-actions{display:flex;gap:10px;margin-top:18px}
+.modal-actions .btn{flex:1}
+
+/* ---------- AI CHAT ---------- */
+.chat{display:flex;flex-direction:column;gap:10px;min-height:180px}
+.msg{max-width:86%;padding:11px 14px;border-radius:16px;font-size:14px;line-height:1.55;white-space:pre-wrap;
+  word-wrap:break-word;animation:pop .28s ease backwards}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,#ffd76a,#ff8a00);color:#1a1205;font-weight:600;border-bottom-right-radius:5px}
+.msg.model{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px}
+.msg.sys{align-self:center;background:transparent;color:var(--mut);font-size:12px;text-align:center;max-width:100%}
+.chatbar{position:sticky;bottom:0;display:flex;gap:8px;align-items:flex-end;padding-top:12px;background:linear-gradient(transparent,#070a0f 22%)}
+.chatbar textarea{flex:1;padding:13px 15px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--line);
+  color:var(--txt);font-size:15px;outline:none;resize:none;max-height:110px;line-height:1.45;transition:border-color .2s}
+.chatbar textarea:focus{border-color:rgba(255,194,51,.5)}
+.circbtn{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:none;cursor:pointer;flex-shrink:0;
+  transition:transform .13s cubic-bezier(.2,.9,.3,1.5),box-shadow .2s}
+.circbtn:active{transform:scale(.88)}
+.circbtn svg{width:20px;height:20px;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.circbtn.send{background:linear-gradient(135deg,#ffd76a,#ff8a00);color:#1a1205;box-shadow:0 10px 24px -10px rgba(255,150,0,.9)}
+.circbtn.mic{background:var(--card);border:1px solid var(--line);color:var(--txt)}
+.circbtn.mic.rec{background:rgba(239,68,68,.2);border-color:rgba(239,68,68,.5);color:#ff9b9b;animation:pulse 1.1s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.4)}50%{box-shadow:0 0 0 12px rgba(239,68,68,0)}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:9px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);
+  font-size:12.5px;color:var(--txt);cursor:pointer;white-space:nowrap;font-weight:600;transition:transform .13s,background .2s}
+.chip:active{transform:scale(.93);background:var(--card2)}
+
+/* ---------- KEY BOX ---------- */
+.keybox{display:flex;align-items:center;gap:11px;padding:13px;border-radius:15px;
+  background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25)}
+.keybox .ki{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(34,197,94,.15);color:#6ee7a0;flex-shrink:0}
+.keybox .ki svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.keybox b{font-size:13px;display:block}
+.keybox small{color:var(--mut);font-size:11.5px;letter-spacing:1.5px}
+
+/* ---------- CHARTS ---------- */
+.bars{display:flex;align-items:flex-end;gap:8px;height:118px;padding-top:8px}
+.barcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+.barwrap{flex:1;width:100%;display:flex;align-items:flex-end;border-radius:9px;background:rgba(255,255,255,.04);overflow:hidden}
+.bar{width:100%;border-radius:9px;background:linear-gradient(180deg,#ffd76a,#ff8a00);min-height:3px;
+  transition:height .6s cubic-bezier(.2,.9,.3,1.2)}
+.barcol span{font-size:10px;color:var(--mut);font-weight:600}
+
+/* ---------- TOAST ---------- */
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);z-index:900;
+  background:#16202c;border:1px solid var(--line);color:var(--txt);padding:12px 18px;border-radius:14px;
+  font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:88vw;text-align:center;
+  box-shadow:0 18px 40px -14px rgba(0,0,0,.9)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- ONBOARDING ---------- */
+#onboard{position:fixed;inset:0;z-index:800;overflow-y:auto;padding:28px 20px calc(env(safe-area-inset-bottom) + 30px);
+  background:radial-gradient(900px 500px at 50% -5%,#16233a 0%,#05070b 65%)}
+#onboard .wrap{max-width:460px;margin:0 auto;animation:pop .45s ease}
+.oblogo{width:74px;height:74px;border-radius:24px;display:grid;place-items:center;font-size:32px;font-weight:900;color:#1a1205;
+  background:linear-gradient(140deg,#ffd76a,#ff8a00);box-shadow:0 18px 40px -14px rgba(255,150,0,.9);margin-bottom:18px}
+#onboard h2{margin:0 0 6px;font-size:24px;letter-spacing:-.4px}
+#onboard .sub{color:var(--mut);font-size:13.5px;margin-bottom:24px;line-height:1.5}
+.rolecards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:16px}
+.rolecard{padding:14px 8px;border-radius:15px;background:var(--card);border:1px solid var(--line);
+  text-align:center;cursor:pointer;transition:transform .13s,border-color .2s,background .2s}
+.rolecard:active{transform:scale(.94)}
+.rolecard.sel{border-color:rgba(255,194,51,.6);background:rgba(255,194,51,.1)}
+.rolecard .ri{font-size:20px;margin-bottom:6px}
+.rolecard b{font-size:11.5px;font-weight:700;display:block;line-height:1.25}
+
+/* ---------- MISC ---------- */
+.about-hero{text-align:center;padding:26px 14px 18px}
+.about-hero .ph{width:88px;height:88px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;
+  font-size:32px;font-weight:900;color:#1a1205;background:linear-gradient(140deg,#ffd76a,#ff8a00);
+  box-shadow:0 20px 45px -14px rgba(255,150,0,.9)}
+.about-hero h2{margin:0;font-size:21px}
+.about-hero p{margin:6px 0 0;color:var(--gold);font-size:12.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}
+.prose{font-size:14px;line-height:1.7;color:#c6d2e0}
+.prose p{margin:0 0 12px}
+.toggles{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}
+.toggles:last-child{border-bottom:none}
+.switch{position:relative;width:50px;height:29px;border-radius:99px;background:rgba(255,255,255,.12);cursor:pointer;
+  transition:background .25s;flex-shrink:0;border:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;
+  transition:transform .25s cubic-bezier(.2,.9,.3,1.4)}
+.switch.on{background:linear-gradient(135deg,#ffd76a,#ff8a00)}
+.switch.on::after{transform:translateX(21px)}
+[dir="rtl"] .switch.on::after{transform:translateX(-21px)}
+[dir="rtl"] .switch::after{left:auto;right:3px}
+.tile{display:flex;flex-direction:column;gap:8px;padding:16px 14px;border-radius:17px;background:var(--card);
+  border:1px solid var(--line);cursor:pointer;transition:transform .13s,background .2s;color:var(--txt);text-align:left}
+.tile:active{transform:scale(.95);background:var(--card2)}
+.tile .ti{width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
+.tile .ti svg{width:19px;height:19px;stroke-width:2.1}
+.tile b{font-size:13.5px;font-weight:700}
+.tile small{color:var(--mut);font-size:11px}
+</style>
+</head>
+<body>
+
+<!-- ================= SPLASH ================= -->
+<div id="splash">
+  <div class="logo-ring"><div class="logo-mark">K</div></div>
+  <h1>Kiriwel Legacy</h1>
+  <p>Motorcycle Intelligence</p>
+  <div class="loadbar"><i></i></div>
+</div>
+
+<!-- ================= ONBOARDING ================= -->
+<div id="onboard" class="hidden"></div>
+
+<!-- ================= APP ================= -->
+<div id="app" class="hidden">
+  <header id="topbar">
+    <div class="brand"><div class="dot">K</div><span>Kiriwel Legacy</span></div>
+    <button class="langbtn" data-act="open-lang">🌐 <span id="langCode">EN</span></button>
+    <button class="avatar" data-act="go" data-page="profile" id="avatarBtn">K</button>
+  </header>
+  <main id="view"></main>
+  <nav id="tabs"></nav>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toast"></div>
+
+<script>
+/* =====================================================================
+   KIRIWEL LEGACY — Motorcycle Business Intelligence
+   Built by Muhammed Jallow
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   1. LANGUAGES & TRANSLATIONS
+   --------------------------------------------------------------------- */
+const LANGS = [
+  {code:'en',  name:'English',   flag:'🇬🇧', bcp:'en-US'},
+  {code:'fr',  name:'Français',  flag:'🇫🇷', bcp:'fr-FR'},
+  {code:'ar',  name:'العربية',    flag:'🇸🇦', bcp:'ar-SA', rtl:true},
+  {code:'wo',  name:'Wolof',     flag:'🇸🇳', bcp:'fr-FR'},
+  {code:'mnk', name:'Mandinka',  flag:'🇬🇲', bcp:'en-US'},
+  {code:'ff',  name:'Fula',      flag:'🇬🇳', bcp:'fr-FR'},
+  {code:'sw',  name:'Kiswahili', flag:'🇰🇪', bcp:'sw-KE'},
+  {code:'ha',  name:'Hausa',     flag:'🇳🇬', bcp:'ha-NG'},
+  {code:'pt',  name:'Português', flag:'🇬🇼', bcp:'pt-PT'}
+];
+
+const I18N = {
+  en:{
+    appName:'Kiriwel Legacy', tagline:'Motorcycle business, powered by AI',
+    home:'Home', stock:'Stock', sales:'Sales', ai:'Kiri AI', more:'More',
+    welcome:'Welcome back', hello:'Hello', owner:'Business owner', employee:'Employee', buyerRole:'Buyer / Rider',
+    totalStock:'In stock', totalSold:'Sold', revenue:'Revenue', profit:'Profit',
+    quickActions:'Quick actions', addBike:'Add motorcycle', recordSale:'Record sale', askKiri:'Ask Kiri', addExpense:'Add expense',
+    lowStock:'Low stock alerts', noLowStock:'All good — no low stock right now.',
+    recent:'Recent activity', noActivity:'No activity yet. Add your first motorcycle to begin.',
+    predictions:'Kiri predictions', forecast:'30-day revenue forecast', bestSeller:'Best seller', restock:'Restock now',
+    margin:'Average margin', growth:'Growth vs last month',
+    search:'Search…', all:'All', available:'Available', soldOut:'Sold out',
+    brand:'Brand', model:'Model', year:'Year', price:'Price', cost:'Cost', shop:'Shop', status:'Status',
+    condition:'Condition', notes:'Notes', qty:'Quantity', buyer:'Buyer', phone:'Phone', payment:'Payment',
+    date:'Date', amount:'Amount', category:'Category', description:'Description',
+    save:'Save', cancel:'Cancel', delete:'Delete', edit:'Edit', add:'Add', close:'Close',
+    customers:'Customers', expenses:'Expenses', shops:'Shops', tasks:'Tasks', reports:'Reports',
+    backup:'Backup', about:'About', settings:'Settings', profile:'Profile',
+    language:'Language', currency:'Currency', name:'Name', role:'I am a',
+    apiKey:'API key', apiKeyHint:'Paste your Google AI Studio key. It is stored only on this device and never leaves it.',
+    saveKey:'Save key', keySaved:'Key saved', removeKey:'Remove', changeKey:'Change',
+    send:'Send', thinking:'Kiri is thinking…', chatPlaceholder:'Ask Kiri anything…',
+    voiceOn:'Voice replies ON', voiceOff:'Voice replies OFF', listening:'Listening…',
+    getStarted:'Get started', enter:'Enter Kiriwel Legacy',
+    aboutDev:'About the developer', exportData:'Export backup', importData:'Import backup', clearData:'Erase all data',
+    install:'Install app', empty:'Nothing here yet', total:'Total', required:'Required',
+    today:'Today', thisMonth:'This month', units:'units', bulkAdd:'Bulk add', bulkHint:'One per line: Brand Model | cost | price | quantity',
+    saved:'Saved', deleted:'Deleted', keyRemoved:'API key removed', copied:'Copied',
+    profileSaved:'Profile saved', clearChat:'Clear chat', kiriIntro:'Hello! I am Kiri, your business assistant. Ask me about stock, prices, profit or growth — or just tell me what to do.',
+    noKeyYet:'Add your API key to unlock Kiri AI', newChat:'New chat', poweredBy:'Powered by Google AI Studio',
+    deleteConfirm:'Delete this item?', eraseConfirm:'Erase ALL data? This cannot be undone.',
+    shopName:'Shop name', phoneNum:'Phone number', country:'Country', welcomeMsg:'Let us set up your business profile',
+    onboardSub:'This takes 20 seconds. Everything stays on your device.',
+    mostPopular:'Most popular', soldUnits:'units sold', you:'You', back:'Back', done:'Done',
+    aiModel:'AI model', voiceReplies:'Spoken replies', theme:'Appearance', data:'Your data',
+    mission:'Our mission', devBio:'Developer', version:'Version'
+  },
+  fr:{
+    appName:'Kiriwel Legacy', tagline:'Votre business moto, propulsé par l\'IA',
+    home:'Accueil', stock:'Stock', sales:'Ventes', ai:'Kiri IA', more:'Plus',
+    welcome:'Bon retour', hello:'Bonjour', owner:'Propriétaire', employee:'Employé', buyerRole:'Acheteur / Pilote',
+    totalStock:'En stock', totalSold:'Vendus', revenue:'Chiffre d\'affaires', profit:'Bénéfice',
+    quickActions:'Actions rapides', addBike:'Ajouter une moto', recordSale:'Enregistrer une vente', askKiri:'Demander à Kiri', addExpense:'Ajouter une dépense',
+    lowStock:'Alertes de stock', noLowStock:'Tout va bien — aucun stock faible.',
+    recent:'Activité récente', noActivity:'Aucune activité. Ajoutez votre première moto.',
+    predictions:'Prédictions de Kiri', forecast:'Prévision sur 30 jours', bestSeller:'Meilleure vente', restock:'Réapprovisionner',
+    margin:'Marge moyenne', growth:'Croissance vs mois dernier',
+    search:'Rechercher…', all:'Tout', available:'Disponible', soldOut:'Épuisé',
+    brand:'Marque', model:'Modèle', year:'Année', price:'Prix', cost:'Coût', shop:'Boutique', status:'Statut',
+    condition:'État', notes:'Notes', qty:'Quantité', buyer:'Acheteur', phone:'Téléphone', payment:'Paiement',
+    date:'Date', amount:'Montant', category:'Catégorie', description:'Description',
+    save:'Enregistrer', cancel:'Annuler', delete:'Supprimer', edit:'Modifier', add:'Ajouter', close:'Fermer',
+    customers:'Clients', expenses:'Dépenses', shops:'Boutiques', tasks:'Tâches', reports:'Rapports',
+    backup:'Sauvegarde', about:'À propos', settings:'Paramètres', profile:'Profil',
+    language:'Langue', currency:'Devise', name:'Nom', role:'Je suis',
+    apiKey:'Clé API', apiKeyHint:'Collez votre clé Google AI Studio. Elle reste uniquement sur cet appareil.',
+    saveKey:'Enregistrer', keySaved:'Clé enregistrée', removeKey:'Supprimer', changeKey:'Modifier',
+    send:'Envoyer', thinking:'Kiri réfléchit…', chatPlaceholder:'Demandez tout à Kiri…',
+    voiceOn:'Réponses vocales ON', voiceOff:'Réponses vocales OFF', listening:'Écoute…',
+    getStarted:'Commencer', enter:'Entrer dans Kiriwel Legacy',
+    aboutDev:'À propos du développeur', exportData:'Exporter', importData:'Importer', clearData:'Effacer toutes les données',
+    install:'Installer l\'app', empty:'Rien ici pour le moment', total:'Total', required:'Requis',
+    today:'Aujourd\'hui', thisMonth:'Ce mois', units:'unités', bulkAdd:'Ajout groupé', bulkHint:'Une par ligne : Marque Modèle | coût | prix | quantité',
+    saved:'Enregistré', deleted:'Supprimé', keyRemoved:'Clé API supprimée', copied:'Copié',
+    profileSaved:'Profil enregistré', clearChat:'Effacer le chat', kiriIntro:'Bonjour ! Je suis Kiri, votre assistante. Posez-moi vos questions.',
+    noKeyYet:'Ajoutez votre clé API pour activer Kiri', newChat:'Nouveau chat', poweredBy:'Propulsé par Google AI Studio',
+    deleteConfirm:'Supprimer cet élément ?', eraseConfirm:'Effacer TOUTES les données ? Irréversible.',
+    shopName:'Nom de la boutique', phoneNum:'Numéro de téléphone', country:'Pays', welcomeMsg:'Configurons votre profil',
+    onboardSub:'Cela prend 20 secondes. Tout reste sur votre appareil.',
+    mostPopular:'Plus populaire', soldUnits:'unités vendues', you:'Vous', back:'Retour', done:'Terminé',
+    aiModel:'Modèle IA', voiceReplies:'Réponses vocales', theme:'Apparence', data:'Vos données',
+    mission:'Notre mission', devBio:'Développeur', version:'Version'
+  },
+  ar:{
+    appName:'كيريويل ليجاسي', tagline:'إدارة أعمال الدراجات بالذكاء الاصطناعي',
+    home:'الرئيسية', stock:'المخزون', sales:'المبيعات', ai:'كيري', more:'المزيد',
+    welcome:'مرحباً بعودتك', hello:'مرحباً', owner:'صاحب العمل', employee:'موظف', buyerRole:'مشترٍ / سائق',
+    totalStock:'في المخزون', totalSold:'مُباع', revenue:'الإيرادات', profit:'الربح',
+    quickActions:'إجراءات سريعة', addBike:'إضافة دراجة', recordSale:'تسجيل بيع', askKiri:'اسأل كيري', addExpense:'إضافة مصروف',
+    lowStock:'تنبيهات نقص المخزون', noLowStock:'كل شيء جيد — لا يوجد نقص.',
+    recent:'النشاط الأخير', noActivity:'لا يوجد نشاط بعد. أضف أول دراجة.',
+    predictions:'توقعات كيري', forecast:'توقع الإيرادات ٣٠ يوماً', bestSeller:'الأكثر مبيعاً', restock:'أعد التزويد',
+    margin:'متوسط الهامش', growth:'النمو مقارنة بالشهر الماضي',
+    search:'بحث…', all:'الكل', available:'متوفر', soldOut:'مباع',
+    brand:'الماركة', model:'الطراز', year:'السنة', price:'السعر', cost:'التكلفة', shop:'المتجر', status:'الحالة',
+    condition:'الحالة', notes:'ملاحظات', qty:'الكمية', buyer:'المشتري', phone:'الهاتف', payment:'الدفع',
+    date:'التاريخ', amount:'المبلغ', category:'الفئة', description:'الوصف',
+    save:'حفظ', cancel:'إلغاء', delete:'حذف', edit:'تعديل', add:'إضافة', close:'إغلاق',
+    customers:'العملاء', expenses:'المصروفات', shops:'المتاجر', tasks:'المهام', reports:'التقارير',
+    backup:'النسخ الاحتياطي', about:'حول', settings:'الإعدادات', profile:'الملف الشخصي',
+    language:'اللغة', currency:'العملة', name:'الاسم', role:'أنا',
+    apiKey:'مفتاح API', apiKeyHint:'ألصق مفتاح Google AI Studio. يُحفظ على هذا الجهاز فقط.',
+    saveKey:'حفظ المفتاح', keySaved:'تم حفظ المفتاح', removeKey:'إزالة', changeKey:'تغيير',
+    send:'إرسال', thinking:'كيري يفكر…', chatPlaceholder:'اسأل كيري أي شيء…',
+    voiceOn:'الردود الصوتية مفعّلة', voiceOff:'الردود الصوتية معطّلة', listening:'يستمع…',
+    getStarted:'ابدأ', enter:'ادخل إلى كيريويل',
+    aboutDev:'حول المطوّر', exportData:'تصدير نسخة', importData:'استيراد نسخة', clearData:'مسح كل البيانات',
+    install:'تثبيت التطبيق', empty:'لا يوجد شيء بعد', total:'المجموع', required:'مطلوب',
+    today:'اليوم', thisMonth:'هذا الشهر', units:'وحدة', bulkAdd:'إضافة جماعية', bulkHint:'سطر لكل دراجة: الماركة الطراز | التكلفة | السعر | الكمية',
+    saved:'تم الحفظ', deleted:'تم الحذف', keyRemoved:'تمت إزالة المفتاح', copied:'تم النسخ',
+    profileSaved:'تم حفظ الملف', clearChat:'مسح المحادثة', kiriIntro:'مرحباً! أنا كيري، مساعدك. اسألني عن المخزون أو الأرباح.',
+    noKeyYet:'أضف مفتاح API لتفعيل كيري', newChat:'محادثة جديدة', poweredBy:'مدعوم بواسطة Google AI Studio',
+    deleteConfirm:'حذف هذا العنصر؟', eraseConfirm:'مسح كل البيانات؟ لا يمكن التراجع.',
+    shopName:'اسم المتجر', phoneNum:'رقم الهاتف', country:'البلد', welcomeMsg:'لننشئ ملف عملك',
+    onboardSub:'يستغرق ٢٠ ثانية. كل شيء يبقى على جهازك.',
+    mostPopular:'الأكثر شيوعاً', soldUnits:'وحدة مباعة', you:'أنت', back:'رجوع', done:'تم',
+    aiModel:'نموذج الذكاء', voiceReplies:'ردود صوتية', theme:'المظهر', data:'بياناتك',
+    mission:'مهمتنا', devBio:'المطوّر', version:'الإصدار'
+  },
+  sw:{ home:'Nyumbani', stock:'Bidhaa', sales:'Mauzo', ai:'Kiri AI', more:'Zaidi',
+       welcome:'Karibu tena', addBike:'Ongeza pikipiki', recordSale:'Rekodi mauzo', askKiri:'Uliza Kiri',
+       revenue:'Mapato', profit:'Faida', totalStock:'Zilizopo', totalSold:'Zilizouzwa',
+       save:'Hifadhi', cancel:'Ghairi', delete:'Futa', search:'Tafuta…' },
+  ha:{ home:'Gida', stock:'Kaya', sales:'Sayarwa', ai:'Kiri AI', more:'Ƙari',
+       welcome:'Barka da dawowa', addBike:'Ƙara babur', recordSale:'Yi rikodin sayarwa', askKiri:'Tambayi Kiri',
+       revenue:'Kuɗin shiga', profit:'Riba', totalStock:'A hannu', totalSold:'An sayar',
+       save:'Ajiye', cancel:'Soke', delete:'Share', search:'Bincike…' },
+  pt:{ home:'Início', stock:'Estoque', sales:'Vendas', ai:'Kiri IA', more:'Mais',
+       welcome:'Bem-vindo de volta', addBike:'Adicionar mota', recordSale:'Registar venda', askKiri:'Perguntar à Kiri',
+       revenue:'Receita', profit:'Lucro', totalStock:'Em stock', totalSold:'Vendidas',
+       save:'Guardar', cancel:'Cancelar', delete:'Apagar', search:'Procurar…' },
+  wo:{ home:'Kër', stock:'Stock', sales:'Jaay', ai:'Kiri AI', more:'Yeneen',
+       welcome:'Dalal ak jàmm', revenue:'Xaalis', profit:'Bénéfis', save:'Denc', cancel:'Bàyyi' },
+  mnk:{ home:'Home', stock:'Stock', sales:'Sales', ai:'Kiri AI', more:'More',
+        welcome:'Kayira', save:'Save', cancel:'Cancel' },
+  ff:{ home:'Galle', stock:'Stock', sales:'Yeeygol', ai:'Kiri AI', more:'Ɓeydan',
+       welcome:'Jam waali', save:'Danndu', cancel:'Haaytu' }
+};
+
+function t(k){
+  const L = I18N[S.settings.lang] || I18N.en;
+  return (L[k] !== undefined ? L[k] : (I18N.en[k] !== undefined ? I18N.en[k] : k));
+}
+function langMeta(code){ return LANGS.find(l=>l.code===code) || LANGS[0]; }
+function locale(){ return langMeta(S.settings.lang).bcp; }
+
+/* ---------------------------------------------------------------------
+   2. ICONS
+   --------------------------------------------------------------------- */
+const ICONS = {
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',
+  box:'<path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/>',
+  cash:'<rect x="2" y="6" width="20" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/>',
+  sparkle:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>',
+  send:'<path d="M4 12 21 4l-7 17-2.5-6.5L4 12Z"/>',
+  trash:'<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
+  shop:'<path d="M3 9 5 3h14l2 6"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  cloud:'<path d="M6 18a4 4 0 0 1 .6-8A6 6 0 0 1 18 9.5 3.5 3.5 0 0 1 18 18H6Z"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  gear:'<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9 4.6a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  lock:'<rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  key:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.5 12.5 20 3M17 6l3 3M14 9l3 3"/>',
+  tasks:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1.5 1.5L8 5"/><path d="M4 12l1.5 1.5L8 11"/><path d="M4 18l1.5 1.5L8 17"/>',
+  wallet:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="17" cy="14.5" r="1.2"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3.1-5.5 7-5.5s7 2 7 5.5"/><path d="M17 5.5a3.5 3.5 0 0 1 0 7"/><path d="M19 20c0-2.6-1.2-4.3-3-5"/>',
+  bike:'<circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9h5l3.5 8"/><path d="M9 9h6"/>',
+  lang:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18Z"/>',
+  download:'<path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/>',
+  upload:'<path d="M12 21V9"/><path d="m7 13 5-5 5 5"/><path d="M4 4h16"/>',
+  refresh:'<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/>',
+  volume:'<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M19 6a8 8 0 0 1 0 12"/>',
+  home2:'<path d="M4 12 12 5l8 7v8H4v-8Z"/>'
+};
+function icon(name, cls){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="'+(cls||'')+'">'+(ICONS[name]||'')+'</svg>';
+}
+
+/* ---------------------------------------------------------------------
+   3. STATE
+   --------------------------------------------------------------------- */
+const STORE_KEY = 'kiriwel_legacy_v1';
+
+function freshState(){
+  return {
+    profile:{ name:'', role:'owner', phone:'', shop:'', country:'The Gambia', createdAt:null },
+    settings:{ lang:'en', currency:'GMD', apiKey:'', voiceReplies:true, model:'gemini-3.5-flash' },
+    shops:[], bikes:[], sales:[], expenses:[], customers:[], tasks:[], chat:[],
+    meta:{ version:1 }
+  };
+}
+let S = loadState();
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return freshState();
+    const p = JSON.parse(raw);
+    const base = freshState();
+    return {
+      ...base, ...p,
+      profile:{...base.profile, ...(p.profile||{})},
+      settings:{...base.settings, ...(p.settings||{})},
+      meta:{...base.meta, ...(p.meta||{})}
+    };
+  }catch(e){ return freshState(); }
+}
+function saveState(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
+  catch(e){ toast('Storage full'); }
+}
+
+/* ---------------------------------------------------------------------
+   4. UTILITIES
+   --------------------------------------------------------------------- */
+function esc(v){
+  return String(v===undefined||v===null?'':v)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function num(v){ const n = parseFloat(v); return isNaN(n) ? 0 : n; }
+
+function money(n){
+  n = Math.round(num(n));
+  try{
+    return new Intl.NumberFormat(locale(), { style:'currency', currency:S.settings.currency, maximumFractionDigits:0 }).format(n);
+  }catch(e){
+    return n.toLocaleString() + ' ' + S.settings.currency;
+  }
+}
+function fmtDate(d){
+  try{ return new Date(d).toLocaleDateString(locale(), { day:'2-digit', month:'short', year:'numeric' }); }
+  catch(e){ return String(d).slice(0,10); }
+}
+function monthShort(d){
+  try{ return d.toLocaleDateString(locale(), { month:'short' }); }
+  catch(e){ return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]; }
+}
+function isRTL(code){ return !!(langMeta(code).rtl); }
+
+let toastTimer=null;
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 2200);
+}
+
+/* ---------------------------------------------------------------------
+   5. ANALYTICS & PREDICTIONS
+   --------------------------------------------------------------------- */
+function stats(){
+  let inStock=0, soldUnits=0, revenue=0, profit=0;
+  S.bikes.forEach(b=>{ if(b.status !== 'sold') inStock += num(b.qty); });
+  S.sales.forEach(s=>{
+    const q = num(s.qty) || 1;
+    soldUnits += q;
+    revenue += num(s.price) * q;
+    profit  += (num(s.price) - num(s.cost)) * q;
+  });
+  const expenses = S.expenses.reduce((a,e)=>a+num(e.amount),0);
+  return { inStock, soldUnits, revenue, profit, expenses, net: profit - expenses };
+}
+
+function predictions(){
+  const now = Date.now();
+  const D = 86400000;
+  const last30 = now - 30*D, prev30 = now - 60*D;
+
+  let revLast=0, revPrev=0, unitsLast=0;
+  const byModel = {};
+
+  S.sales.forEach(s=>{
+    const ts = new Date(s.date).getTime() || 0;
+    const q = num(s.qty) || 1;
+    const amt = num(s.price) * q;
+    if(ts >= last30){
+      revLast += amt;
+      unitsLast += q;
+      const key = s.bikeLabel || 'Unknown';
+      byModel[key] = (byModel[key]||0) + q;
+    } else if(ts >= prev30){
+      revPrev += amt;
+    }
+  });
+
+  const growth = revPrev > 0 ? (revLast - revPrev) / revPrev : 0;
+  const clamped = Math.max(-0.5, Math.min(0.5, growth));
+  const forecast = Math.round(revLast * (1 + clamped));
+
+  let bestSeller = null, bestQty = 0;
+  for(const k in byModel){
+    if(byModel[k] > bestQty){ bestQty = byModel[k]; bestSeller = k; }
+  }
+
+  const restockItems = S.bikes
+    .filter(b => b.status !== 'sold' && num(b.qty) <= 1)
+    .map(b => (b.brand + ' ' + b.model).trim());
+
+  const st = stats();
+  const margin = st.revenue > 0 ? (st.profit / st.revenue) * 100 : 0;
+
+  let advice = '';
+  if(!S.bikes.length) advice = 'Add your first motorcycles to unlock predictions.';
+  else if(restockItems.length) advice = 'Restock: ' + restockItems.slice(0,3).join(', ') + '.';
+  else if(growth > 0.15) advice = 'Sales are rising fast — consider raising prices slightly on your best seller.';
+  else if(growth < -0.15) advice = 'Sales dropped this month — try a promotion or check your prices.';
+  else advice = 'Business is steady. Keep your stock balanced across shops.';
+
+  return { revLast, revPrev, unitsLast, growth, forecast, bestSeller, bestQty, restockItems, margin, advice };
+}
+
+function monthlyRevenue(){
+  const months = [];
+  const now = new Date();
+  for(let i=5; i>=0; i--){
+    const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+    months.push({ key: d.getFullYear()+'-'+d.getMonth(), label: monthShort(d), total: 0 });
+  }
+  S.sales.forEach(s=>{
+    const d = new Date(s.date);
+    if(isNaN(d)) return;
+    const k = d.getFullYear()+'-'+d.getMonth();
+    const m = months.find(x=>x.key===k);
+    if(m) m.total += num(s.price) * (num(s.qty)||1);
+  });
+  return months;
+}
+
+/* ---------------------------------------------------------------------
+   6. NAVIGATION
+   --------------------------------------------------------------------- */
+let page = 'home';
+
+const TABS = [
+  {id:'home',  ic:'home'},
+  {id:'stock', ic:'box'},
+  {id:'ai',    ic:'sparkle'},
+  {id:'sales', ic:'cash'},
+  {id:'more',  ic:'grid'}
+];
+
+function go(p){
+  page = p;
+  render();
+  const v = document.getElementById('view');
+  if(v) v.scrollTop = 0;
+}
+
+function renderTabs(){
+  document.getElementById('tabs').innerHTML = TABS.map(tb=>{
+    const on = page === tb.id ? ' on' : '';
+    if(tb.id === 'ai'){
+      return '<button class="tab center'+on+'" data-act="go" data-page="ai">'+
+             '<div class="orb">'+icon('sparkle')+'</div>'+
+             '<span style="margin-top:4px">'+esc(t('ai'))+'</span></button>';
+    }
+    return '<button class="tab'+on+'" data-act="go" data-page="'+tb.id+'">'+
+           icon(tb.ic)+'<span>'+esc(t(tb.id))+'</span></button>';
+  }).join('');
+}
+
+function render(){
+  document.documentElement.lang = S.settings.lang;
+  document.documentElement.dir  = isRTL(S.settings.lang) ? 'rtl' : 'ltr';
+  const lc = document.getElementById('langCode');
+  if(lc) lc.textContent = S.settings.lang.toUpperCase();
+
+  const av = document.getElementById('avatarBtn');
+  if(av){
+    const n = (S.profile.name||'K').trim();
+    av.textContent = n ? n.charAt(0).toUpperCase() : 'K';
+  }
+
+  const views = {
+    home:renderHome, stock:renderStock, sales:renderSales, ai:renderAI, more:renderMore,
+    shops:renderShops, customers:renderCustomers, expenses:renderExpenses, tasks:renderTasks,
+    reports:renderReports, backup:renderBackup, about:renderAbout, settings:renderSettings, profile:renderProfile
+  };
+  document.getElementById('view').innerHTML = (views[page] || renderHome)();
+  renderTabs();
+
+  if(page === 'ai'){
+    const ta = document.getElementById('chatInput');
+    if(ta){ ta.value = aiDraft; autoGrow(ta); }
+    scrollChat();
+  }
+}
+
+/* ---------------------------------------------------------------------
+   7. PAGE: HOME
+   --------------------------------------------------------------------- */
+function statCard(label, value, ic, color){
+  return '<div class="stat">'+
+    '<div class="ico" style="background:'+color+'22;color:'+color+'">'+icon(ic)+'</div>'+
+    '<div class="v">'+esc(value)+'</div>'+
+    '<div class="l">'+esc(label)+'</div>'+
+  '</div>';
+}
+
+function renderHome(){
+  const st = stats();
+  const pr = predictions();
+  const recent = S.sales.slice().sort((a,b)=> new Date(b.date)-new Date(a.date)).slice(0,3);
+
+  const alerts = pr.restockItems.length
+    ? pr.restockItems.slice(0,4).map(n=>'<div class="item" style="padding:11px"><div class="ava" style="background:rgba(255,194,51,.12)">'+icon('box')+'</div>'+
+        '<div class="info"><b>'+esc(n)+'</b><small>'+esc(t('restock'))+'</small></div>'+
+        '<span class="badge warn">'+esc(t('lowStock'))+'</span></div>').join('')
+    : '<div class="empty" style="padding:18px"><div class="em">✅</div>'+esc(t('noLowStock'))+'</div>';
+
+  const recentHTML = recent.length
+    ? recent.map(s=>'<div class="item"><div class="ava">'+icon('bike')+'</div>'+
+        '<div class="info"><b>'+esc(s.bikeLabel||'—')+'</b><small>'+esc(s.buyer||'—')+' · '+esc(fmtDate(s.date))+'</small></div>'+
+        '<div class="right"><b style="color:#6ee7a0;font-size:13.5px">'+esc(money(num(s.price)*(num(s.qty)||1)))+'</b></div></div>').join('')
+    : '<div class="empty"><div class="em">🏍️</div>'+esc(t('noActivity'))+'</div>';
+
+  const growthColor = pr.growth >= 0 ? '#6ee7a0' : '#ff9b9b';
+  const growthSign  = pr.growth >= 0 ? '+' : '';
+
+  return ''+
+  '<div class="hero">'+
+    '<div><div class="muted small">'+esc(t('welcome'))+'</div><h1>'+esc(S.profile.name || 'Kiriwel')+'</h1></div>'+
+    '<div class="hero-badge">'+esc(S.profile.role==='owner'?t('owner'):S.profile.role==='employee'?t('employee'):t('buyerRole'))+'</div>'+
+  '</div>'+
+
+  '<div class="stats">'+
+    statCard(t('totalStock'), st.inStock, 'box', '#3b82f6')+
+    statCard(t('totalSold'), st.soldUnits, 'bike', '#22c55e')+
+    statCard(t('revenue'), money(st.revenue), 'cash', '#ffc233')+
+    statCard(t('profit'), money(st.profit), 'chart', '#a855f7')+
+  '</div>'+
+
+  '<div class="card" style="background:linear-gradient(135deg,rgba(255,194,51,.11),rgba(255,138,0,.04));border-color:rgba(255,194,51,.22)">'+
+    '<div class="card-h"><h3>🔮 '+esc(t('predictions'))+'</h3>'+
+      '<span style="font-size:12px;font-weight:800;color:'+growthColor+'">'+growthSign+Math.round(pr.growth*100)+'%</span></div>'+
+    '<div style="display:flex;gap:14px;margin-bottom:10px">'+
+      '<div style="flex:1"><div style="font-size:10.5px;color:var(--mut);font-weight:700;letter-spacing:.6px;text-transform:uppercase">'+esc(t('forecast'))+'</div>'+
+        '<div style="font-size:17px;font-weight:800;margin-top:3px">'+esc(money(pr.forecast))+'</div></div>'+
+      '<div style="flex:1"><div style="font-size:10.5px;color:var(--mut);font-weight:700;letter-spacing:.6px;text-transform:uppercase">'+esc(t('margin'))+'</div>'+
+        '<div style="font-size:17px;font-weight:800;margin-top:3px">'+Math.round(pr.margin)+'%</div></div>'+
+    '</div>'+
+    '<div style="font-size:13px;line-height:1.55;color:#c6d2e0;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22)">'+esc(pr.advice)+'</div>'+
+  '</div>'+
+
+  '<div class="sec-title">'+esc(t('quickActions'))+'</div>'+
+  '<div class="grid2" style="margin-bottom:6px">'+
+    quickBtn('add-bike','plus','#ffc233',t('addBike'),t('stock'))+
+    quickBtn('add-sale','cash','#22c55e',t('recordSale'),t('sales'))+
+    quickBtn('go-ai','sparkle','#a855f7',t('askKiri'),t('ai'))+
+    quickBtn('add-expense','wallet','#3b82f6',t('addExpense'),t('expenses'))+
+  '</div>'+
+
+  '<div class="sec-title">'+esc(t('lowStock'))+'</div>'+
+  alerts +
+
+  '<div class="sec-title">'+esc(t('recent'))+'</div>'+
+  recentHTML;
+}
+
+function quickBtn(act, ic, color, title, sub){
+  return '<button class="quick" data-act="'+act+'">'+
+    '<div class="qi" style="background:'+color+'22;color:'+color+'">'+icon(ic)+'</div>'+
+    '<div><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></div></button>';
+}
+
+/* ---------------------------------------------------------------------
+   8. PAGE: STOCK
+   --------------------------------------------------------------------- */
+let stockFilter = 'all';
+let stockQuery  = '';
+
+function renderStock(){
+  let list = S.bikes.slice();
+  if(stockFilter === 'available') list = list.filter(b=>b.status !== 'sold');
+  if(stockFilter === 'sold')      list = list.filter(b=>b.status === 'sold');
+  if(stockQuery){
+    const q = stockQuery.toLowerCase();
+    list = list.filter(b=>((b.brand||'')+' '+(b.model||'')+' '+(b.shop||'')).toLowerCase().includes(q));
+  }
+  list.sort((a,b)=> (b.createdAt||0) - (a.createdAt||0));
+
+  const rows = list.length ? list.map(b=>{
+    const out = b.status === 'sold' || num(b.qty) <= 0;
+    return '<div class="item">'+
+      '<div class="ava">'+icon('bike')+'</div>'+
+      '<div class="info"><b>'+esc((b.brand||'')+' '+(b.model||''))+'</b>'+
+        '<small>'+esc(b.year||'')+' · '+esc(money(b.price))+' · '+esc(b.shop||'—')+'</small></div>'+
+      '<div class="right">'+
+        '<span class="badge '+(out?'no':'ok')+'">'+esc(out?t('soldOut'):(num(b.qty)+' '+t('units')))+'</span>'+
+        '<button class="iconbtn" data-act="edit-bike" data-id="'+b.id+'">'+icon('edit')+'</button>'+
+        '<button class="iconbtn danger" data-act="del-bike" data-id="'+b.id+'">'+icon('trash')+'</button>'+
+      '</div></div>';
+  }).join('') : '<div class="empty"><div class="em">🏍️</div>'+esc(t('empty'))+'</div>';
+
+  return ''+
+  '<div class="hero"><div><h1 style="margin:0">'+esc(t('stock'))+'</h1>'+
+    '<div class="muted small" style="margin-top:4px">'+S.bikes.length+' '+esc(t('units'))+'</div></div>'+
+    '<button class="btn btn-primary btn-sm" data-act="add-bike">'+icon('plus')+esc(t('add'))+'</button></div>'+
+
+  '<div class="field" style="margin-bottom:10px"><input id="stockSearch" placeholder="'+esc(t('search'))+'" value="'+esc(stockQuery)+'"></div>'+
+
+  '<div class="chips">'+
+    chip(stockFilter==='all', 'set-filter', 'all', t('all'))+
+    chip(stockFilter==='available', 'set-filter', 'available', t('available'))+
+    chip(stockFilter==='sold', 'set-filter', 'sold', t('soldOut'))+
+    '<button class="chip" data-act="bulk-add" style="border-color:rgba(255,194,51,.35);color:var(--gold)">⚡ '+esc(t('bulkAdd'))+'</button>'+
+  '</div>'+
+
+  rows;
+}
+function chip(on, act, val, label){
+  return '<button class="chip" data-act="'+act+'" data-val="'+val+'" style="'+
+    (on?'background:linear-gradient(135deg,#ffd76a,#ff8a00);color:#1a1205;border-color:transparent':'')+'">'+esc(label)+'</button>';
+}
+
+/* ---------------------------------------------------------------------
+   9. PAGE: SALES
+   --------------------------------------------------------------------- */
+function renderSales(){
+  const st = stats();
+  const list = S.sales.slice().sort((a,b)=> new Date(b.date) - new Date(a.date));
+
+  const rows = list.length ? list.map(s=>{
+    const q = num(s.qty)||1;
+    const pf = (num(s.price)-num(s.cost))*q;
+    return '<div class="item">'+
+      '<div class="ava" style="background:rgba(34,197,94,.13);color:#6ee7a0;border-color:rgba(34,197,94,.2)">'+icon('cash')+'</div>'+
+      '<div class="info"><b>'+esc(s.bikeLabel||'—')+'</b>'+
+        '<small>'+esc(s.buyer||'—')+' · '+esc(fmtDate(s.date))+' · '+esc(s.payment||'cash')+'</small></div>'+
+      '<div class="right" style="flex-direction:column;align-items:flex-end;gap:2px">'+
+        '<b style="font-size:13.5px">'+esc(money(num(s.price)*q))+'</b>'+
+        '<small style="font-size:11px;color:#6ee7a0">+'+esc(money(pf))+'</small></div>'+
+      '<button class="iconbtn danger" data-act="del-sale" data-id="'+s.id+'">'+icon('trash')+'</button>'+
+    '</div>';
+  }).join('') : '<div class="empty"><div class="em">💰</div>'+esc(t('empty'))+'</div>';
+
+  return ''+
+  '<div class="hero"><div><h1 style="margin:0">'+esc(t('sales'))+'</h1>'+
+    '<div class="muted small" style="margin-top:4px">'+esc(st.soldUnits+' '+t('units'))+'</div></div>'+
+    '<button class="btn btn-primary btn-sm" data-act="add-sale">'+icon('plus')+esc(t('add'))+'</button></div>'+
+
+  '<div class="stats">'+
+    statCard(t('revenue'), money(st.revenue), 'cash', '#22c55e')+
+    statCard(t('profit'), money(st.profit), 'chart', '#ffc233')+
+  '</div>'+
+
+  '<div class="sec-title">'+esc(t('sales'))+'</div>'+ rows;
+}
+
+/* ---------------------------------------------------------------------
+   10. PAGE: AI
+   --------------------------------------------------------------------- */
+let aiDraft = '';
+let aiBusy = false;
+
+function renderAI(){
+  const key = (S.settings.apiKey||'').trim();
+
+  const keyBlock = key
+    ? '<div class="keybox" style="margin-bottom:12px">'+
+        '<div class="ki">'+icon('lock')+'</div>'+
+        '<div style="flex:1;min-width:0"><b>'+esc(t('keySaved'))+'</b><small>••••••••••••'+esc(key.slice(-4))+'</small></div>'+
+        '<button class="iconbtn" data-act="change-key">'+icon('edit')+'</button>'+
+        '<button class="iconbtn danger" data-act="remove-key">'+icon('trash')+'</button>'+
+      '</div>'
+    : '<div class="card" style="border-color:rgba(255,194,51,.3);background:rgba(255,194,51,.05)">'+
+        '<div class="card-h"><h3>'+icon('key')+' '+esc(t('apiKey'))+'</h3></div>'+
+        '<div class="muted small" style="margin-bottom:12px;line-height:1.5">'+esc(t('apiKeyHint'))+'</div>'+
+        '<div class="field" style="margin-bottom:10px"><input id="apiKeyInput" type="password" placeholder="AIza..." autocomplete="off"></div>'+
+        '<button class="btn btn-primary btn-block" data-act="save-key">'+icon('lock')+esc(t('saveKey'))+'</button>'+
+      '</div>';
+
+  const msgs = S.chat.length ? S.chat.map((m,i)=>{
+    if(m.role === 'sys') return '<div class="msg sys">'+esc(m.text)+'</div>';
+    return '<div class="msg '+m.role+'">'+esc(m.text)+
+      (m.role==='model' ? ' <button class="iconbtn" style="width:26px;height:26px;display:inline-grid;vertical-align:middle;margin-inline-start:6px" data-act="speak" data-idx="'+i+'">'+icon('volume')+'</button>' : '')+
+      '</div>';
+  }).join('') : '<div class="msg model">'+esc(t('kiriIntro'))+'</div>';
+
+  return ''+
+  '<div class="hero"><div><h1 style="margin:0">'+esc(t('ai'))+'</h1>'+
+    '<div class="muted small" style="margin-top:4px">'+esc(t('poweredBy'))+'</div></div>'+
+    '<button class="iconbtn" data-act="clear-chat" title="'+esc(t('clearChat'))+'">'+icon('refresh')+'</button></div>'+
+
+  keyBlock +
+
+  '<div class="chat" id="chatBox">'+msgs+'</div>'+
+
+  (S.chat.length ? '' : '<div class="chips" style="margin-top:12px">'+
+    sChip('How is my business doing?')+
+    sChip('Which motorcycle should I restock?')+
+    sChip('Suggest a price for a Haojue HJ125')+
+    sChip('Write a WhatsApp message to my customers')+
+  '</div>')+
+
+  '<div class="chatbar">'+
+    '<button class="circbtn mic" id="micBtn" data-act="mic">'+icon('mic')+'</button>'+
+    '<textarea id="chatInput" rows="1" placeholder="'+esc(t('chatPlaceholder'))+'"></textarea>'+
+    '<button class="circbtn send" data-act="send-ai">'+icon('send')+'</button>'+
+  '</div>'+
+
+  (aiBusy ? '<div class="msg sys" style="margin-top:10px">'+esc(t('thinking'))+'</div>' : '');
+}
+function sChip(txt){
+  return '<button class="chip" data-act="quick-ask" data-text="'+esc(txt)+'">'+esc(txt)+'</button>';
+}
+
+function scrollChat(){
+  const v = document.getElementById('view');
+  if(page === 'ai' && v) setTimeout(()=>{ v.scrollTop = v.scrollHeight; }, 60);
+}
+function autoGrow(el){
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 110) + 'px';
+}
+
+/* ---------------------------------------------------------------------
+   11. PAGE: MORE + SUB PAGES
+   --------------------------------------------------------------------- */
+function renderMore(){
+  return ''+
+  '<div class="hero"><div><h1 style="margin:0">'+esc(t('more'))+'</h1></div></div>'+
+  '<div class="grid4">'+
+    tile('go','shops','shop','#ffc233',t('shops'),S.shops.length+'')+
+    tile('go','customers','users','#3b82f6',t('customers'),S.customers.length+'')+
+    tile('go','expenses','wallet','#22c55e',t('expenses'),S.expenses.length+'')+
+    tile('go','tasks','tasks','#a855f7',t('tasks'),S.tasks.filter(x=>!x.done).length+'')+
+    tile('go','reports','chart','#ff8a00',t('reports'),'6 '+t('thisMonth').toLowerCase())+
+    tile('go','backup','cloud','#0ea5e9',t('backup'),'')+
+    tile('go','profile','user','#f43f5e',t('profile'),'')+
+    tile('go','settings','gear','#94a3b8',t('settings'),'')+
+    tile('go','about','info','#ffc233',t('about'),'')+
+  '</div>'+
+  '<div class="card" style="margin-top:16px;text-align:center;background:linear-gradient(135deg,rgba(255,194,51,.09),rgba(255,138,0,.03));border-color:rgba(255,194,51,.2)">'+
+    '<div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:6px">Kiriwel Legacy</div>'+
+    '<div class="muted small">'+esc(t('tagline'))+'</div>'+
+    '<div class="muted small" style="margin-top:8px;opacity:.7">v1.0 · '+esc(t('devBio'))+': Muhammed Jallow</div>'+
+  '</div>';
+}
+function tile(act, pageId, ic, color, title, sub){
+  return '<button class="tile" data-act="'+act+'" data-page="'+pageId+'">'+
+    '<div class="ti" style="background:'+color+'22;color:'+color+'">'+icon(ic)+'</div>'+
+    '<b>'+esc(title)+'</b><small>'+esc(sub||'')+'</small></button>';
+}
+
+/* ---- SHOPS ---- */
+function renderShops(){
+  const rows = S.shops.length ? S.shops.map(s=>
+    '<div class="item"><div class="ava">'+icon('shop')+'</div>'+
+    '<div class="info"><b>'+esc(s.name)+'</b><small>'+esc(s.location||'—')+' · '+esc(s.phone||'')+'</small></div>'+
+    '<button class="iconbtn danger" data-act="del-shop" data-id="'+s.id+'">'+icon('trash')+'</button></div>'
+  ).join('') : '<div class="empty"><div class="em">🏬</div>'+esc(t('empty'))+'</div>';
+
+  return headerPage(t('shops'),'add-shop') + rows;
+}
+
+/* ---- CUSTOMERS ---- */
+function renderCustomers(){
+  const rows = S.customers.length ? S.customers.map(c=>
+    '<div class="item"><div class="ava">'+icon('user')+'</div>'+
+    '<div class="info"><b>'+esc(c.name)+'</b><small>'+esc(c.phone||'—')+' · '+esc(c.notes||'')+'</small></div>'+
+    '<button class="iconbtn danger" data-act="del-customer" data-id="'+c.id+'">'+icon('trash')+'</button></div>'
+  ).join('') : '<div class="empty"><div class="em">👥</div>'+esc(t('empty'))+'</div>';
+
+  return headerPage(t('customers'),'add-customer') + rows;
+}
+
+/* ---- EXPENSES ---- */
+function renderExpenses(){
+  const total = S.expenses.reduce((a,e)=>a+num(e.amount),0);
+  const rows = S.expenses.length ? S.expenses.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).map(e=>
+    '<div class="item"><div class="ava" style="background:rgba(59,130,246,.13);color:#7fb0ff;border-color:rgba(59,130,246,.2)">'+icon('wallet')+'</div>'+
+    '<div class="info"><b>'+esc(e.category||'—')+'</b><small>'+esc(fmtDate(e.date))+' · '+esc(e.notes||'')+'</small></div>'+
+    '<b style="font-size:13.5px;color:#ff9b9b">-'+esc(money(e.amount))+'</b>'+
+    '<button class="iconbtn danger" data-act="del-expense" data-id="'+e.id+'">'+icon('trash')+'</button></div>'
+  ).join('') : '<div class="empty"><div class="em">💸</div>'+esc(t('empty'))+'</div>';
+
+  return headerPage(t('expenses'),'add-expense') +
+    '<div class="card"><div class="muted small">'+esc(t('total'))+'</div>'+
+    '<div style="font-size:22px;font-weight:800;margin-top:4px">'+esc(money(total))+'</div></div>' + rows;
+}
+
+/* ---- TASKS ---- */
+function renderTasks(){
+  const open = S.tasks.filter(x=>!x.done);
+  const done = S.tasks.filter(x=>x.done);
+
+  const row = x => '<div class="item">'+
+    '<button class="iconbtn" data-act="toggle-task" data-id="'+x.id+'" style="'+
+      (x.done?'background:rgba(34,197,94,.15);color:#6ee7a0;border-color:rgba(34,197,94,.3)':'')+'">'+icon('check')+'</button>'+
+    '<div class="info"><b style="'+(x.done?'text-decoration:line-through;opacity:.55':'')+'">'+esc(x.text)+'</b>'+
+    '<small>'+esc(fmtDate(x.date))+'</small></div>'+
+    '<button class="iconbtn danger" data-act="del-task" data-id="'+x.id+'">'+icon('trash')+'</button></div>';
+
+  return headerPage(t('tasks'),'add-task') +
+    (S.tasks.length ? (open.map(row).join('') + (done.length?'<div class="sec-title">'+esc(t('done'))+'</div>'+done.map(row).join(''):''))
+      : '<div class="empty"><div class="em">📝</div>'+esc(t('empty'))+'</div>') +
+    '<button class="btn btn-ghost btn-block" style="margin-top:14px" data-act="bulk-task">⚡ '+esc(t('bulkAdd'))+'</button>';
+}
+
+function headerPage(title, act){
+  return '<div class="hero"><div><h1 style="margin:0">'+esc(title)+'</h1></div>'+
+    '<button class="btn btn-primary btn-sm" data-act="'+act+'">'+icon('plus')+esc(t('add'))+'</button></div>';
+}
+
+/* ---- REPORTS ---- */
+function renderReports(){
+  const months = monthlyRevenue();
+  const max = Math.max(1, ...months.map(m=>m.total));
+  const pr = predictions();
+  const st = stats();
+
+  const bars = months.map(m=>{
+    const h = Math.max(3, Math.round((m.total/max)*100));
+    return '<div class="barcol"><div class="barwrap"><div class="bar" style="height:'+h+'%"></div></div>'+
+           '<span>'+esc(m.label)+'</span></div>';
+  }).join('');
+
+  return ''+
+  '<div class="hero"><div><h1 style="margin:0">'+esc(t('reports'))+'</h1></div></div>'+
+
+  '<div class="card"><div class="card-h"><h3>'+esc(t('revenue'))+'</h3>'+
+    '<span class="muted small">'+esc(t('thisMonth'))+'</span></div>'+
+    '<div class="bars">'+bars+'</div></div>'+
+
+  '<div class="stats">'+
+    statCard(t('revenue'), money(st.revenue), 'cash', '#22c55e')+
+    statCard(t('profit'), money(st.profit), 'chart', '#ffc233')+
+    statCard(t('expenses'), money(st.expenses), 'wallet', '#ef4444')+
+    statCard(t('forecast'), money(pr.forecast), 'sparkle', '#a855f7')+
+  '</div>'+
+
+  '<div class="card"><div class="card-h"><h3>🔮 '+esc(t('predictions'))+'</h3></div>'+
+    '<div style="font-size:13.5px;line-height:1.7;color:#c6d2e0">'+
+      '<div>• '+esc(t('bestSeller'))+': <b>'+esc(pr.bestSeller||'—')+'</b></div>'+
+      '<div>• '+esc(t('forecast'))+': <b>'+esc(money(pr.forecast))+'</b></div>'+
+      '<div>• '+esc(t('margin'))+': <b>'+Math.round(pr.margin)+'%</b></div>'+
+      '<div>• '+esc(t('growth'))+': <b>'+Math.round(pr.growth*100)+'%</b></div>'+
+    '</div>'+
+    '<div style="margin-top:12px;font-size:13px;line-height:1.55;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22)">'+esc(pr.advice)+'</div>'+
+  '</div>';
+}
+
+/* ---- BACKUP ---- */
+function renderBackup(){
+  return ''+
+  '<div class="hero"><div><h1 style="margin:0">'+esc(t('backup'))+'</h1></div></div>'+
+  '<div class="card">'+
+    '<div class="muted small" style="line-height:1.6;margin-bottom:14px">Your data lives on this device. Export a backup file regularly so you never lose your business records.</div>'+
+    '<button class="btn btn-primary btn-block" style="margin-bottom:10px" data-act="export">'+icon('download')+esc(t('exportData'))+'</button>'+
+    '<button class="btn btn-ghost btn-block" style="margin-bottom:10px" data-act="import">'+icon('upload')+esc(t('importData'))+'</button>'+
+    '<button class="btn btn-danger btn-block" data-act="erase">'+icon('trash')+esc(t('clearData'))+'</button>'+
+  '</div>'+
+  '<input type="file" id="importFile" accept="application/json" style="display:none">';
+}
+
+/* ---- ABOUT ---- */
+function renderAbout(){
+  return ''+
+  '<div class="about-hero">'+
+    '<div class="ph">MJ</div>'+
+    '<h2>Muhammed Jallow</h2>'+
+    '<p>'+esc(t('devBio'))+'</p>'+
+  '</div>'+
+  '<div class="card">'+
+    '<div class="prose">'+
+      '<p><b>Kiriwel Legacy</b> was created for the motorcycle dealers, riders and hard-working business people of The Gambia and across Africa — people who keep the wheels of everyday life turning.</p>'+
+      '<p>The idea is simple: give every dealer the same power that big companies have. Know exactly what is in stock, what is selling, what is making money and what to do next — all from a phone, even without internet.</p>'+
+      '<p>Muhammed Jallow built this app because he saw family and friends running real businesses with notebooks and memory. Kiriwel Legacy turns that into clear numbers, smart predictions and an AI assistant that never gets tired.</p>'+
+      '<p style="color:var(--gold);font-weight:700">"Every great business starts with a small shop and a big vision."</p>'+
+    '</div>'+
+  '</div>'+
+  '<div class="card"><div class="card-h"><h3>'+esc(t('mission'))+'</h3></div>'+
+    '<div class="prose"><p>To give every African entrepreneur an intelligent business partner that speaks their language, understands their market and helps them grow — free of complication.</p></div>'+
+  '</div>'+
+  '<div class="card" style="text-align:center">'+
+    '<div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:800">Kiriwel Legacy</div>'+
+    '<div class="muted small" style="margin-top:6px">'+esc(t('version'))+' 1.0 · The Gambia 🇬🇲</div>'+
+  '</div>';
+}
+
+/* ---- PROFILE ---- */
+function renderProfile(){
+  const p = S.profile;
+  return ''+
+  '<div class="hero"><div><h1 style="margin:0">'+esc(t('profile'))+'</h1></div>'+
+    '<button class="iconbtn" data-act="edit-profile">'+icon('edit')+'</button></div>'+
+  '<div class="card" style="text-align:center;padding:24px 16px">'+
+    '<div style="width:76px;height:76px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;font-size:28px;font-weight:900;color:#1a1205;background:linear-gradient(140deg,#ffd76a,#ff8a00)">'+
+      esc((p.name||'K').charAt(0).toUpperCase())+'</div>'+
+    '<h2 style="margin:0;font-size:20px">'+esc(p.name||'—')+'</h2>'+
+    '<div class="muted small" style="margin-top:6px">'+esc(p.role==='owner'?t('owner'):p.role==='employee'?t('employee'):t('buyerRole'))+'</div>'+
+  '</div>'+
+  infoRow(t('phone'), p.phone||'—')+
+  infoRow(t('shopName'), p.shop||'—')+
+  infoRow(t('country'), p.country||'—')+
+  infoRow(t('language'), langMeta(S.settings.lang).name)+
+  infoRow(t('currency'), S.settings.currency);
+}
+function infoRow(label, val){
+  return '<div class="card" style="padding:13px 15px;display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">'+
+    '<span class="muted small">'+esc(label)+'</span><b style="font-size:13.5px">'+esc(val)+'</b></div>';
+}
+
+/* ---- SETTINGS ---- */
+function renderSettings(){
+  const key = (S.settings.apiKey||'').trim();
+  const langs = LANGS.map(l=>'<option value="'+l.code+'"'+(S.settings.lang===l.code?' selected':'')+'>'+l.flag+' '+esc(l.name)+'</option>').join('');
+  const currencies = ['GMD','XOF','NGN','GHS','SLL','LRD','KES','USD','EUR','GBP','MAD','EGP','SAR','AED'];
+  const curOpts = currencies.map(c=>'<option value="'+c+'"'+(S.settings.currency===c?' selected':'')+'>'+c+'</option>').join('');
+
+  return ''+
+  '<div class="hero"><div><h1 style="margin:0">'+esc(t('settings'))+'</h1></div></div>'+
+
+  '<div class="card">'+
+    '<div class="field"><label>'+esc(t('language'))+'</label><select id="selLang">'+langs+'</select></div>'+
+    '<div class="field" style="margin-bottom:0"><label>'+esc(t('currency'))+'</label><select id="selCurrency">'+curOpts+'</select></div>'+
+  '</div>'+
+
+  '<div class="card">'+
+    '<div class="toggles"><div><b style="font-size:13.5px">'+esc(t('voiceReplies'))+'</b>'+
+      '<div class="muted small">'+esc(S.settings.voiceReplies?t('voiceOn'):t('voiceOff'))+'</div></div>'+
+      '<button class="switch '+(S.settings.voiceReplies?'on':'')+'" data-act="toggle-voice"></button></div>'+
+    '<div class="toggles"><div><b style="font-size:13.5px">'+esc(t('aiModel'))+'</b>'+
+      '<div class="muted small">gemini-3.5-flash</div></div></div>'+
+  '</div>'+
+
+  '<div class="card">'+
+    '<div class="card-h"><h3>'+icon('key')+' '+esc(t('apiKey'))+'</h3></div>'+
+    (key
+      ? '<div class="keybox"><div class="ki">'+icon('lock')+'</div>'+
+        '<div style="flex:1"><b>'+esc(t('keySaved'))+'</b><small>••••••••••••'+esc(key.slice(-4))+'</small></div>'+
+        '<button class="iconbtn danger" data-act="remove-key">'+icon('trash')+'</button></div>'
+      : '<div class="field" style="margin-bottom:10px"><input id="apiKeyInput2" type="password" placeholder="AIza..." autocomplete="off"></div>'+
+        '<button class="btn btn-primary btn-block" data-act="save-key">'+icon('lock')+esc(t('saveKey'))+'</button>')+
+  '</div>'+
+
+  '<button class="btn btn-ghost btn-block" style="margin-bottom:10px" data-act="install">'+icon('download')+esc(t('install'))+'</button>';
+}
+
+/* ---------------------------------------------------------------------
+   12. MODALS
+   --------------------------------------------------------------------- */
+let formCtx = null;
+
+function closeModal(){
+  document.getElementById('modalRoot').innerHTML = '';
+  formCtx = null;
+}
+
+function openForm(cfg){
+  formCtx = cfg;
+  const body = cfg.fields.map(f=>{
+    const v = (cfg.values && cfg.values[f.k] !== undefined) ? cfg.values[f.k] : (f.value !== undefined ? f.value : '');
+    let inp;
+    if(f.type === 'select'){
+      inp = '<select id="f_'+f.k+'">'+ f.options.map(o=>
+        '<option value="'+esc(o.v)+'"'+(String(v)===String(o.v)?' selected':'')+'>'+esc(o.t)+'</option>').join('') +'</select>';
+    } else if(f.type === 'textarea'){
+      inp = '<textarea id="f_'+f.k+'" rows="3" placeholder="'+esc(f.ph||'')+'">'+esc(v)+'</textarea>';
+    } else {
+      inp = '<input id="f_'+f.k+'" type="'+esc(f.type||'text')+'" value="'+esc(v)+'" placeholder="'+esc(f.ph||'')+'"'+
+            (f.step?' step="'+f.step+'"':'')+' autocomplete="off">';
+    }
+    return '<div class="field"><label>'+esc(f.label)+'</label>'+inp+'</div>';
+  }).join('');
+
+  document.getElementById('modalRoot').innerHTML =
+    '<div class="modal-bg" data-act="close-modal"><div class="modal">'+
+      '<h3>'+esc(cfg.title)+'</h3>'+
+      '<div>'+body+'</div>'+
+      '<div class="modal-actions">'+
+        '<button class="btn btn-ghost" data-act="cancel-modal">'+esc(t('cancel'))+'</button>'+
+        '<button class="btn btn-primary" data-act="submit-form">'+esc(cfg.submitText||t('save'))+'</button>'+
+      '</div>'+
+    '</div></div>';
+
+  const first = document.querySelector('#modalRoot input, #modalRoot select, #modalRoot textarea');
+  if(first) setTimeout(()=>{ try{ first.focus(); }catch(e){} }, 120);
+}
+
+function submitForm(){
+  if(!formCtx) return;
+  const out = {};
+  for(const f of formCtx.fields){
+    const el = document.getElementById('f_'+f.k);
+    if(!el) continue;
+    let v = el.value;
+    if(f.type === 'number') v = num(v);
+    if(f.required && (v === '' || v === null)){
+      toast(t('required') + ': ' + f.label);
+      el.focus();
+      return;
+    }
+    out[f.k] = v;
+  }
+  const res = formCtx.onSubmit(out);
+  if(res !== false) closeModal();
+}
+
+/* ---------------------------------------------------------------------
+   13. ACTION HANDLERS
+   --------------------------------------------------------------------- */
+document.addEventListener('click', function(e){
+  const el = e.target.closest('[data-act]');
+  if(!el) return;
+  const act = el.dataset.act;
+
+  /* modal backdrop */
+  if(act === 'close-modal'){
+    if(e.target.closest('.modal')) return;
+    closeModal();
+    return;
+  }
+  if(act === 'cancel-modal'){ closeModal(); return; }
+  if(act === 'submit-form'){ submitForm(); return; }
+
+  /* navigation */
+  if(act === 'go'){ go(el.dataset.page); return; }
+  if(act === 'go-ai'){ go('ai'); return; }
+  if(act === 'set-filter'){ stockFilter = el.dataset.val; render(); return; }
+  if(act === 'open-lang'){ go('settings'); return; }
+
+  /* bikes */
+  if(act === 'add-bike'){ openBikeForm(); return; }
+  if(act === 'edit-bike'){
+    const b = S.bikes.find(x=>x.id === el.dataset.id);
+    if(b) openBikeForm(b);
+    return;
+  }
+  if(act === 'del-bike'){
+    if(!confirm(t('deleteConfirm'))) return;
+    S.bikes = S.bikes.filter(x=>x.id !== el.dataset.id);
+    saveState(); toast(t('deleted')); render(); return;
+  }
+  if(act === 'bulk-add'){ openBulkBike(); return; }
+
+  /* sales */
+  if(act === 'add-sale'){ openSaleForm(); return; }
+  if(act === 'del-sale'){
+    if(!confirm(t('deleteConfirm'))) return;
+    S.sales = S.sales.filter(x=>x.id !== el.dataset.id);
+    saveState(); toast(t('deleted')); render(); return;
+  }
+
+  /* expenses */
+  if(act === 'add-expense'){ openExpenseForm(); return; }
+  if(act === 'del-expense'){
+    if(!confirm(t('deleteConfirm'))) return;
+    S.expenses = S.expenses.filter(x=>x.id !== el.dataset.id);
+    saveState(); toast(t('deleted')); render(); return;
+  }
+
+  /* shops */
+  if(act === 'add-shop'){
+    openForm({
+      title:t('add')+' · '+t('shops'),
+      fields:[
+        {k:'name', label:t('name'), required:true},
+        {k:'location', label:t('country'), ph:'Serrekunda'},
+        {k:'phone', label:t('phone'), type:'tel'}
+      ],
+      onSubmit(v){
+        S.shops.push({ id:uid(), ...v, createdAt:Date.now() });
+        saveState(); toast(t('saved')); render();
+      }
+    });
+    return;
+  }
+  if(act === 'del-shop'){
+    if(!confirm(t('deleteConfirm'))) return;
+    S.shops = S.shops.filter(x=>x.id !== el.dataset.id);
+    saveState(); render(); return;
+  }
+
+  /* customers */
+  if(act === 'add-customer'){
+    openForm({
+      title:t('add')+' · '+t('customers'),
+      fields:[
+        {k:'name', label:t('name'), required:true},
+        {k:'phone', label:t('phone'), type:'tel'},
+        {k:'notes', label:t('notes'), type:'textarea'}
+      ],
+      onSubmit(v){
+        S.customers.push({ id:uid(), ...v, createdAt:Date.now() });
+        saveState(); toast(t('saved')); render();
+      }
+    });
+    return;
+  }
+  if(act === 'del-customer'){
+    if(!confirm(t('deleteConfirm'))) return;
+    S.customers = S.customers.filter(x=>x.id !== el.dataset.id);
+    saveState(); render(); return;
+  }
+
+  /* tasks */
+  if(act === 'add-task'){
+    openForm({
+      title:t('add')+' · '+t('tasks'),
+      fields:[{k:'text', label:t('tasks'), type:'textarea', required:true}],
+      onSubmit(v){
+        S.tasks.push({ id:uid(), text:v.text, done:false, date:new Date().toISOString() });
+        saveState(); toast(t('saved')); render();
+      }
+    });
+    return;
+  }
+  if(act === 'toggle-task'){
+    const x = S.tasks.find(z=>z.id === el.dataset.id);
+    if(x){ x.done = !x.done; saveState(); render(); }
+    return;
+  }
+  if(act === 'del-task'){
+    S.tasks = S.tasks.filter(x=>x.id !== el.dataset.id);
+    saveState(); render(); return;
+  }
+  if(act === 'bulk-task'){
+    openForm({
+      title:'⚡ '+t('bulkAdd'),
+      fields:[{k:'text', label:t('tasks'), type:'textarea', ph:'One task per line…', required:true}],
+      onSubmit(v){
+        const lines = String(v.text).split('\n').map(s=>s.trim()).filter(Boolean);
+        lines.forEach(line=> S.tasks.push({ id:uid(), text:line, done:false, date:new Date().toISOString() }));
+        saveState(); toast(lines.length + ' ' + t('saved')); render();
+      }
+    });
+    return;
+  }
+
+  /* API key */
+  if(act === 'save-key'){
+    const inp = document.getElementById('apiKeyInput') || document.getElementById('apiKeyInput2');
+    const v = inp ? inp.value.trim() : '';
+    if(!v){ toast(t('required')); return; }
+    S.settings.apiKey = v;
+    saveState(); toast(t('keySaved')); render(); return;
+  }
+  if(act === 'change-key'){
+    S.settings.apiKey = '';
+    saveState(); render(); return;
+  }
+  if(act === 'remove-key'){
+    S.settings.apiKey = '';
+    saveState(); toast(t('keyRemoved')); render(); return;
+  }
+  if(act === 'toggle-voice'){
+    S.settings.voiceReplies = !S.settings.voiceReplies;
+    saveState(); render(); return;
+  }
+
+  /* AI */
+  if(act === 'send-ai'){ sendFromInput(); return; }
+  if(act === 'quick-ask'){ sendMessage(el.dataset.text); return; }
+  if(act === 'clear-chat'){ S.chat = []; saveState(); render(); return; }
+  if(act === 'speak'){
+    const i = parseInt(el.dataset.idx, 10);
+    const m = S.chat[i];
+    if(m) speak(m.text);
+    return;
+  }
+  if(act === 'mic'){ startVoice(); return; }
+
+  /* backup */
+  if(act === 'export'){
+    const blob = new Blob([JSON.stringify(S, null, 2)], { type:'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'kiriwel-backup-' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+    toast(t('saved'));
+    return;
+  }
+  if(act === 'import'){
+    const f = document.getElementById('importFile');
+    if(f) f.click();
+    return;
+  }
+  if(act === 'erase'){
+    if(!confirm(t('eraseConfirm'))) return;
+    localStorage.removeItem(STORE_KEY);
+    S = freshState();
+    saveState();
+    showOnboard();
+    return;
+  }
+
+  /* profile */
+  if(act === 'edit-profile'){ openProfileForm(); return; }
+
+  /* install */
+  if(act === 'install'){ doInstall(); return; }
+});
+
+/* live search */
+document.addEventListener('input', function(e){
+  if(e.target.id === 'stockSearch'){
+    stockQuery = e.target.value;
+    const sel = document.activeElement;
+    render();
+    const inp = document.getElementById('stockSearch');
+    if(inp){ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  }
+  if(e.target.id === 'chatInput'){
+    aiDraft = e.target.value;
+    autoGrow(e.target);
+  }
+});
+document.addEventListener('keydown', function(e){
+  if(e.target.id === 'chatInput' && e.key === 'Enter' && !e.shiftKey){
+    e.preventDefault();
+    sendFromInput();
+  }
+});
+document.addEventListener('change', function(e){
+  if(e.target.id === 'selLang'){
+    S.settings.lang = e.target.value;
+    saveState(); render(); toast(langMeta(S.settings.lang).name);
+  }
+  if(e.target.id === 'selCurrency'){
+    S.settings.currency = e.target.value;
+    saveState(); render();
+  }
+  if(e.target.id === 'importFile'){
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(){
+      try{
+        const data = JSON.parse(reader.result);
+        const base = freshState();
+        S = { ...base, ...data,
+              profile:{...base.profile, ...(data.profile||{})},
+              settings:{...base.settings, ...(data.settings||{})} };
+        saveState(); toast(t('saved')); render();
+      }catch(err){ toast('Invalid file'); }
+    };
+    reader.readAsText(file);
+  }
+});
+
+/* ---------------------------------------------------------------------
+   14. FORMS
+   --------------------------------------------------------------------- */
+function shopOptions(){
+  const opts = [{v:'', t:'—'}];
+  S.shops.forEach(s=> opts.push({ v:s.name, t:s.name }));
+  if(S.profile.shop && !opts.some(o=>o.v===S.profile.shop)) opts.push({ v:S.profile.shop, t:S.profile.shop });
+  return opts;
+}
+
+function openBikeForm(bike){
+  const isEdit = !!bike;
+  openForm({
+    title: (isEdit ? t('edit') : t('add')) + ' · ' + t('addBike'),
+    values: bike || { qty:1, status:'available', shop:S.profile.shop || '' },
+    fields:[
+      { k:'brand',  label:t('brand'),  required:true, ph:'Haojue' },
+      { k:'model',  label:t('model'),  required:true, ph:'HJ125' },
+      { k:'year',   label:t('year'),   type:'number', ph:'2024' },
+      { k:'cost',   label:t('cost'),   type:'number', required:true, ph:'25000' },
+      { k:'price',  label:t('price'),  type:'number', required:true, ph:'32000' },
+      { k:'qty',    label:t('qty'),    type:'number', ph:'1' },
+      { k:'shop',   label:t('shop'),   type:'select', options:shopOptions() },
+      { k:'status', label:t('status'), type:'select', options:[
+          {v:'available', t:t('available')}, {v:'sold', t:t('soldOut')}
+      ]},
+      { k:'notes',  label:t('notes'),  type:'textarea' }
+    ],
+    onSubmit(v){
+      if(isEdit){
+        const idx = S.bikes.findIndex(x=>x.id === bike.id);
+        if(idx > -1) S.bikes[idx] = { ...S.bikes[idx], ...v };
+      } else {
+        S.bikes.push({ id:uid(), ...v, createdAt:Date.now() });
+      }
+      saveState(); toast(t('saved')); render();
+    }
+  });
+}
+
+function openBulkBike(){
+  openForm({
+    title:'⚡ '+t('bulkAdd'),
+    fields:[{ k:'data', label:t('bulkHint'), type:'textarea', ph:'Haojue HJ125 | 25000 | 32000 | 3\nJincheng JC110 | 18000 | 24000 | 2', required:true }],
+    onSubmit(v){
+      const lines = String(v.data).split('\n').map(s=>s.trim()).filter(Boolean);
+      let added = 0;
+      lines.forEach(line=>{
+        const parts = line.split('|').map(p=>p.trim());
+        if(parts.length < 3) return;
+        const nameParts = parts[0].split(' ');
+        const brand = nameParts.shift() || 'Unknown';
+        const model = nameParts.join(' ') || '';
+        S.bikes.push({
+          id:uid(), brand, model,
+          cost:num(parts[1]), price:num(parts[2]),
+          qty: parts[3] ? num(parts[3]) : 1,
+          year:'', shop:S.profile.shop||'', status:'available', notes:'',
+          createdAt:Date.now()
+        });
+        added++;
+      });
+      saveState(); toast(added + ' ' + t('saved')); render();
+    }
+  });
+}
+
+function openSaleForm(){
+  const avail = S.bikes.filter(b=> b.status !== 'sold' && num(b.qty) > 0);
+  if(!avail.length){ toast(t('empty')); return; }
+
+  const opts = avail.map(b=>({
+    v: b.id,
+    t: (b.brand + ' ' + b.model).trim() + ' · ' + money(b.price) + ' · ' + num(b.qty) + ' ' + t('units')
+  }));
+
+  openForm({
+    title: t('recordSale'),
+    values:{ bikeId: avail[0].id, qty:1, payment:'cash', date: new Date().toISOString().slice(0,10) },
+    fields:[
+      { k:'bikeId',  label:t('stock'),   type:'select', options:opts },
+      { k:'buyer',   label:t('buyer'),   required:true },
+      { k:'phone',   label:t('phone'),   type:'tel' },
+      { k:'qty',     label:t('qty'),     type:'number' },
+      { k:'price',   label:t('price'),   type:'number', ph:String(avail[0].price) },
+      { k:'payment', label:t('payment'), type:'select', options:[
+          {v:'cash', t:'Cash'}, {v:'wave', t:'Wave'}, {v:'afrimoney', t:'Afrimoney'},
+          {v:'bank', t:'Bank'}, {v:'credit', t:'Credit'}
+      ]},
+      { k:'date',    label:t('date'),    type:'date' }
+    ],
+    onSubmit(v){
+      const bike = S.bikes.find(b=>b.id === v.bikeId);
+      if(!bike){ toast('—'); return false; }
+      const q = Math.max(1, num(v.qty));
+      const price = num(v.price) || num(bike.price);
+      const cost = num(bike.cost);
+
+      S.sales.push({
+        id:uid(),
+        bikeId: bike.id,
+        bikeLabel: (bike.brand + ' ' + bike.model).trim(),
+        buyer: v.buyer, phone: v.phone,
+        qty: q, price, cost,
+        payment: v.payment,
+        date: new Date(v.date || Date.now()).toISOString(),
+        createdAt: Date.now()
+      });
+
+      bike.qty = Math.max(0, num(bike.qty) - q);
+      if(bike.qty <= 0) bike.status = 'sold';
+
+      saveState(); toast(t('saved')); render();
+    }
+  });
+}
+
+function openExpenseForm(){
+  openForm({
+    title: t('addExpense'),
+    values:{ date: new Date().toISOString().slice(0,10) },
+    fields:[
+      { k:'category', label:t('category'), required:true, ph:'Fuel / Rent / Salary' },
+      { k:'amount',   label:t('amount'),   type:'number', required:true },
+      { k:'date',     label:t('date'),     type:'date' },
+      { k:'notes',    label:t('notes'),    type:'textarea' }
+    ],
+    onSubmit(v){
+      S.expenses.push({ id:uid(), ...v, createdAt:Date.now() });
+      saveState(); toast(t('saved')); render();
+    }
+  });
+}
+
+function openProfileForm(){
+  const p = S.profile;
+  openForm({
+    title: t('profile'),
+    values: p,
+    fields:[
+      { k:'name',    label:t('name'),      required:true },
+      { k:'phone',   label:t('phone'),     type:'tel' },
+      { k:'shop',    label:t('shopName') },
+      { k:'country', label:t('country') },
+      { k:'role',    label:t('role'),      type:'select', options:[
+          {v:'owner', t:t('owner')}, {v:'employee', t:t('employee')}, {v:'buyer', t:t('buyerRole')}
+      ]}
+    ],
+    onSubmit(v){
+      S.profile = { ...p, ...v };
+      saveState(); toast(t('profileSaved')); render();
+    }
+  });
+}
+
+/* ---------------------------------------------------------------------
+   15. AI ENGINE
+   --------------------------------------------------------------------- */
+function buildSystemPrompt(){
+  const st = stats();
+  const pr = predictions();
+  return [
+    'You are "Kiri", the built-in AI assistant of Kiriwel Legacy, a motorcycle dealership management app used in The Gambia and across Africa.',
+    'You help owners and employees manage stock, sales, customers, shops, expenses and growth.',
+    'Be concise, warm, practical and business-savvy. Use short bullet points when helpful. Never invent data — use the snapshot below.',
+    'Always answer in the language of the app (current language code: ' + S.settings.lang + '). If the user writes in another language, answer in their language.',
+    '',
+    'BUSINESS SNAPSHOT',
+    'Owner: ' + (S.profile.name || '—') + ' (' + (S.profile.role || 'owner') + ')',
+    'Shops: ' + S.shops.length,
+    'Motorcycles in stock: ' + st.inStock,
+    'Units sold: ' + st.soldUnits,
+    'Revenue: ' + Math.round(st.revenue) + ' ' + S.settings.currency,
+    'Profit: ' + Math.round(st.profit) + ' ' + S.settings.currency,
+    'Expenses: ' + Math.round(st.expenses) + ' ' + S.settings.currency,
+    'Best seller: ' + (pr.bestSeller || 'n/a'),
+    'Average margin: ' + Math.round(pr.margin) + '%',
+    '30-day revenue forecast: ' + pr.forecast + ' ' + S.settings.currency,
+    'Low stock: ' + (pr.restockItems.join(', ') || 'none'),
+    'Today: ' + new Date().toDateString()
+  ].join('\n');
+}
+
+async function callGemini(history){
+  const key = (S.settings.apiKey || '').trim();
+  if(!key) throw new Error('NO_KEY');
+
+  const modelsToTry = [
+    'gemini-3.6-flash',
+    'gemini-2.5-flash',
+    'gemini-1.5-flash',
+    'gemini-flash-latest'
+  ].filter((v, i, a) => a.indexOf(v) === i);
+
+  let lastError = null;
+
+  for(const model of modelsToTry){
+    try{
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+                  encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key);
+
+      const res = await fetch(url, {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({
+          systemInstruction:{ parts:[{ text: buildSystemPrompt() }] },
+          contents: history.map(m=>({
+            role: m.role === 'model' ? 'model' : 'user',
+            parts:[{ text: m.text }]
+          })),
+          generationConfig:{ temperature:0.7, maxOutputTokens:900 }
+        })
+      });
+
+      if(res.ok){
+        const data = await res.json();
+        const cand = data && data.candidates && data.candidates[0];
+        const parts = cand && cand.content && cand.content.parts;
+        const out = parts ? parts.map(p=>p.text||'').join('') : '';
+        return out.trim() || '(empty response)';
+      }
+
+      // If model is missing (404), busy (503), or rate-limited (429), try the NEXT model
+      if(res.status === 404 || res.status === 503 || res.status === 429){
+        lastError = new Error('API ' + res.status + ' — Model ' + model + ' is busy or unavailable.');
+        continue; 
+      }
+
+      // If it's a key error (403) or something else, throw it immediately
+      const txt = await res.text();
+      throw new Error('API ' + res.status + ' — ' + txt.slice(0, 160));
+
+    }catch(err){
+      lastError = err;
+      if(err.message && err.message.includes('fetch')) throw err;
+    }
+  }
+  throw lastError || new Error('All AI models are currently busy. Please try again in 1 minute.');
+
+}
+
+function sendFromInput(){
+  const ta = document.getElementById('chatInput');
+  if(!ta) return;
+  const txt = ta.value.trim();
+  if(!txt) return;
+  ta.value = '';
+  aiDraft = '';
+  sendMessage(txt);
+}
+
+async function sendMessage(text){
+  if(aiBusy) return;
+  if(!(S.settings.apiKey||'').trim()){
+    S.chat.push({ role:'sys', text:t('noKeyYet') });
+    saveState(); render();
+    return;
+  }
+
+  S.chat.push({ role:'user', text });
+  if(S.chat.length > 60) S.chat = S.chat.slice(-60);
+  aiBusy = true;
+  saveState(); render();
+
+  try{
+    const history = S.chat
+      .filter(m=>m.role === 'user' || m.role === 'model')
+      .slice(-20)
+      .map(m=>({ role:m.role, text:m.text }));
+
+    const reply = await callGemini(history);
+    S.chat.push({ role:'model', text:reply });
+    if(S.settings.voiceReplies) speak(reply);
+  }catch(err){
+    let msg;
+    if(err.message === 'NO_KEY') msg = t('noKeyYet');
+    else msg = '⚠️ ' + err.message;
+    S.chat.push({ role:'sys', text:msg });
+  }finally{
+    aiBusy = false;
+    saveState();
+    render();
+  }
+}
+
+/* ---------------------------------------------------------------------
+   16. VOICE
+   --------------------------------------------------------------------- */
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    const clean = String(text).replace(/[*_#`>]/g,'').replace(/https?:\/\/\S+/g,'').slice(0, 700);
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = locale();
+    u.rate = 1;
+    u.pitch = 1;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+let recognition = null;
+let listening = false;
+
+function startVoice(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast('Voice not supported on this browser'); return; }
+
+  if(listening && recognition){
+    try{ recognition.stop(); }catch(e){}
+    return;
+  }
+
+  recognition = new SR();
+  recognition.lang = locale();
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  recognition.continuous = false;
+
+  const btn = document.getElementById('micBtn');
+  if(btn) btn.classList.add('rec');
+  listening = true;
+  toast(t('listening'));
+
+  recognition.onresult = function(ev){
+    const txt = ev.results[0][0].transcript;
+    handleVoiceText(txt);
+  };
+  recognition.onerror = function(){
+    listening = false;
+    if(btn) btn.classList.remove('rec');
+  };
+  recognition.onend = function(){
+    listening = false;
+    if(btn) btn.classList.remove('rec');
+  };
+
+  try{ recognition.start(); }
+  catch(e){ listening = false; if(btn) btn.classList.remove('rec'); }
+}
+
+function handleVoiceText(txt){
+  const s = txt.toLowerCase();
+
+  const has = arr => arr.some(w=> s.indexOf(w) > -1);
+
+  if(has(['stock','inventory','moto ','bike']) && has(['show','open','see','voir','affiche','اعرض'])){
+    go('stock'); speak(t('stock')); return;
+  }
+  if(has(['sale','sales','vente','مبيعات']) && has(['show','open','see','voir','اعرض'])){
+    go('sales'); speak(t('sales')); return;
+  }
+  if(has(['add bike','add motorcycle','ajouter moto','أضف دراجة','new bike'])){
+    openBikeForm(); return;
+  }
+  if(has(['record sale','new sale','nouvelle vente','سجل بيع','sell'])){
+    openSaleForm(); return;
+  }
+  if(has(['how many','combien','كم','stock level','how much stock'])){
+    const st = stats();
+    const msg = t('totalStock') + ': ' + st.inStock + '. ' + t('revenue') + ': ' + money(st.revenue) + '.';
+    speak(msg); toast(msg); return;
+  }
+  if(has(['home','accueil','الرئيسية'])){
+    go('home'); return;
+  }
+  /* otherwise → ask Kiri */
+  go('ai');
+  sendMessage(txt);
+}
+
+/* ---------------------------------------------------------------------
+   17. ONBOARDING
+   --------------------------------------------------------------------- */
+function showOnboard(){
+  document.getElementById('app').classList.add('hidden');
+  const el = document.getElementById('onboard');
+  el.classList.remove('hidden');
+
+  const langOpts = LANGS.map(l=>'<option value="'+l.code+'"'+(S.settings.lang===l.code?' selected':'')+'>'+l.flag+' '+esc(l.name)+'</option>').join('');
+
+  el.innerHTML = '<div class="wrap">'+
+    '<div class="oblogo">K</div>'+
+    '<h2>Kiriwel Legacy</h2>'+
+    '<div class="sub">'+esc(t('welcomeMsg'))+'<br>'+esc(t('onboardSub'))+'</div>'+
+
+    '<div class="rolecards">'+
+      roleCard('owner','🏪',t('owner'))+
+      roleCard('employee','🧑‍💼',t('employee'))+
+      roleCard('buyer','🏍️',t('buyerRole'))+
+    '</div>'+
+
+    '<div class="field"><label>'+esc(t('name'))+'</label><input id="obName" placeholder="Muhammed Jallow" autocomplete="name"></div>'+
+    '<div class="field"><label>'+esc(t('phone'))+'</label><input id="obPhone" type="tel" placeholder="+220 700 0000"></div>'+
+    '<div class="field"><label>'+esc(t('shopName'))+'</label><input id="obShop" placeholder="Kiriwel Motors"></div>'+
+    '<div class="field"><label>'+esc(t('language'))+'</label><select id="obLang">'+langOpts+'</select></div>'+
+
+    '<button class="btn btn-primary btn-block" id="obGo" style="margin-top:8px">'+esc(t('enter'))+' →</button>'+
+    '<div class="muted small" style="text-align:center;margin-top:16px;opacity:.65">'+esc(t('devBio'))+': Muhammed Jallow</div>'+
+  '</div>';
+
+  let role = 'owner';
+  el.querySelectorAll('.rolecard').forEach(c=>{
+    c.addEventListener('click', function(){
+      el.querySelectorAll('.rolecard').forEach(x=>x.classList.remove('sel'));
+      c.classList.add('sel');
+      role = c.dataset.role;
+    });
+  });
+
+  const goBtn = document.getElementById('obGo');
+  goBtn.addEventListener('click', function(){
+    const name = document.getElementById('obName').value.trim();
+    if(!name){ toast(t('required')+': '+t('name')); document.getElementById('obName').focus(); return; }
+    S.profile = {
+      name: name,
+      role: role,
+      phone: document.getElementById('obPhone').value.trim(),
+      shop: document.getElementById('obShop').value.trim(),
+      country: S.profile.country || 'The Gambia',
+      createdAt: Date.now()
+    };
+    S.settings.lang = document.getElementById('obLang').value;
+    saveState();
+    el.classList.add('hidden');
+    showApp();
+  });
+}
+
+function roleCard(role, emoji, label){
+  return '<div class="rolecard'+(S.profile.role===role?' sel':'')+'" data-role="'+role+'">'+
+    '<div class="ri">'+emoji+'</div><b>'+esc(label)+'</b></div>';
+}
+
+function showApp(){
+  document.getElementById('onboard').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  page = 'home';
+  render();
+}
+
+/* ---------------------------------------------------------------------
+   18. PWA (manifest + service worker + install)
+   --------------------------------------------------------------------- */
+let deferredPrompt = null;
+
+(function buildManifest(){
+  try{
+    const manifest = {
+      name:'Kiriwel Legacy',
+      short_name:'Kiriwel',
+      description:'AI-powered motorcycle dealership manager for The Gambia and Africa.',
+      start_url:'.',
+      scope:'.',
+      display:'standalone',
+      orientation:'portrait',
+      background_color:'#070a0f',
+      theme_color:'#070a0f',
+      lang:'en',
+      icons:[
+        { src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%230b0f14'/%3E%3Ctext x='256' y='345' font-size='270' text-anchor='middle' fill='%23ffc233' font-family='sans-serif' font-weight='bold'%3EK%3C/text%3E%3C/svg%3E",
+          sizes:'512x512', type:'image/svg+xml', purpose:'any maskable' }
+      ]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type:'application/json' });
+    const link = document.getElementById('manifestLink');
+    if(link) link.href = URL.createObjectURL(blob);
+  }catch(e){}
+})();
+
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  deferredPrompt = e;
+});
+
+function doInstall(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(c){
+      if(c.outcome === 'accepted') toast('Installing…');
+      deferredPrompt = null;
+    });
+  } else {
+    toast('Use your browser menu → "Add to Home screen"');
+  }
+}
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){ /* offline file not present */ });
+  });
+}
+
+/* ---------------------------------------------------------------------
+   19. BOOT
+   --------------------------------------------------------------------- */
+window.addEventListener('load', function(){
+  setTimeout(function(){
+    const sp = document.getElementById('splash');
+    if(sp){
+      sp.classList.add('out');
+      setTimeout(()=>{ if(sp && sp.parentNode) sp.parentNode.removeChild(sp); }, 650);
+    }
+    if(S.profile && S.profile.name) showApp();
+    else showOnboard();
+  }, 1650);
+});
+</script>
+</body>
+</html>
